@@ -206,7 +206,6 @@
             margin-bottom: 15px;
         }
 
-        /* [요구사항 2] 실제 사례 재구성 안내 배너 스타일 */
         .case-notice {
             background-color: #f1f3f5;
             border-left: 4px solid var(--wiki-green);
@@ -268,6 +267,20 @@
             border: 1px solid #ddd;
         }
 
+        /* 임시(temp) 미디어 안내 박스 스타일 */
+        .temp-media-box {
+            width: 100%;
+            max-width: 420px;
+            margin: 14px auto;
+            padding: 22px 16px;
+            background: #f8f9fa;
+            border: 2px dashed #adb5bd;
+            border-radius: 8px;
+            text-align: center;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
         .options-container {
             display: flex;
             flex-direction: column;
@@ -314,7 +327,6 @@
             font-size: 0.92rem;
         }
 
-        /* [요구사항 1] 근거 및 출처 표기 영역 스타일 */
         .source-line {
             margin-top: 12px;
             padding-top: 10px;
@@ -323,7 +335,6 @@
             color: #555;
         }
 
-        /* [요구사항 3] 공식 안내 페이지 링크 버튼 스타일 */
         .official-links {
             margin-top: 12px;
             display: flex;
@@ -383,18 +394,25 @@
                 <p>원하시는 보이스피싱 시나리오를 선택하여 직접 음성을 듣고 대처 방안을 선택해 보세요.</p>
 
                 <div class="category-grid">
-                    <div class="card" onclick="startScenario()">
+                    <!-- 시나리오 1: 등기 미수령 안내 전화 -->
+                    <div class="card" onclick="startScenario('scenario1')">
                         <span class="card-tag">기관 사칭</span>
                         <div class="card-title">1. 등기 미수령 안내 전화</div>
                         <div class="card-desc">우체국/검찰을 사칭하여 등기 우편물 미수령을 빌미로 접근하는 악성 앱/송금 유도 시나리오입니다.</div>
                     </div>
 
-                    <div class="card disabled-card">
-                        <span class="card-tag" style="background:#888;">대출 사기</span>
-                        <div class="card-title">2. 저금리 대환대출 유도 (준비 중)</div>
-                        <div class="card-desc">기존 대출 상환 목적으로 금융기관을 사칭하는 유형입니다.</div>
+                    <!-- 시나리오 2: 저금리 대환대출 유도 (추가 완료) -->
+                    <div class="card" onclick="startScenario('scenario2')">
+                        <span class="card-tag">대출 사기</span>
+                        <div class="card-title">2. 저금리 대환대출 유도</div>
+                        <div class="card-desc">개인정보 유출 피해를 빙자해 저금리 대환대출을 제안하고, 기존 대출 상환 명목으로 개인 계좌 송금을 유도하는 유형입니다.</div>
                     </div>
 
+                    <!-- =====================================================================
+                         [추후 시나리오 추가 위치 - HTML 카드]
+                         새로운 시나리오를 추가할 때 아래 카드를 활성화(disabled-card 제거)하거나
+                         동일한 형식의 <div class="card" onclick="startScenario('scenario3')">를 추가하세요.
+                    ====================================================================== -->
                     <div class="card disabled-card">
                         <span class="card-tag" style="background:#888;">메신저 피싱</span>
                         <div class="card-title">3. 자녀 사칭 액정 파손 (준비 중)</div>
@@ -424,6 +442,7 @@
     </div>
 
     <script>
+        let currentScenarioId = 'scenario1';
         let isAppInstalled = false;
         let currentAudio = null;
 
@@ -438,11 +457,17 @@
             resetSimulator();
         }
 
-        function startScenario() {
+        function startScenario(scenarioId = 'scenario1') {
+            currentScenarioId = scenarioId;
             document.getElementById('main-list-view').style.display = 'none';
             document.getElementById('simulator-section').style.display = 'block';
             resetSimulator();
-            loadStep('N1');
+
+            if (currentScenarioId === 'scenario1') {
+                loadStep('N1');
+            } else {
+                loadExtraScenarioStep(currentScenarioId, 'N1');
+            }
         }
 
         function backToList() {
@@ -471,28 +496,38 @@
             window.speechSynthesis.cancel();
         }
 
-        function playAudioOrTTS(audioUrl, textScript) {
+        // 음성 파일 재생 함수 ("temp"이거나 비어있으면 자동으로 브라우저 TTS 재생)
+        function playAudioOrTTS(audioUrl, textScript, onEndedCallback = null) {
             stopAllSound();
 
-            if (audioUrl) {
+            if (audioUrl && audioUrl !== "temp") {
                 currentAudio = new Audio(audioUrl);
+                if (onEndedCallback) {
+                    currentAudio.onended = onEndedCallback;
+                }
                 currentAudio.play().catch(err => {
                     console.log("오디오 파일 없음/재생 실패. 브라우저 TTS로 대체합니다.", err);
-                    speakText(textScript);
+                    speakText(textScript, onEndedCallback);
                 });
             } else {
-                speakText(textScript);
+                speakText(textScript, onEndedCallback);
             }
         }
 
-        function speakText(text) {
+        function speakText(text, onEndedCallback = null) {
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = 'ko-KR';
             utterance.rate = 0.95;
+            if (onEndedCallback) {
+                utterance.onend = onEndedCallback;
+            }
             window.speechSynthesis.speak(utterance);
         }
 
+        /* ==========================================================================
+           [시나리오 1] 등기 미수령 안내 전화 (기존 코드 유지)
+        ========================================================================== */
         function loadStep(stepId) {
             stopAllSound();
             updateAppStatusBar();
@@ -593,7 +628,6 @@
                 const callerNum = isAppInstalled ? "02-530-3114 (서울중앙지방검찰청)" : "02-1234-5678 (저장되지 않은 번호)";
 
                 contentEl.innerHTML = `
-                    <!-- [요구사항 2] 실제 사례 재구성 안내 문구 -->
                     <div class="case-notice">📌 실제 사례를 바탕으로 재구성한 장면입니다.</div>
                     <div style="padding: 20px; background: #fff; border: 1px solid #ccc; border-radius: 6px; text-align: center; margin: 15px 0;">
                         <p style="font-size: 0.85rem; color: #666;">📲 전화 수신 화면</p>
@@ -640,7 +674,6 @@
                 const audioUrl = "";
 
                 contentEl.innerHTML = `
-                    <!-- [요구사항 2] 실제 사례 재구성 안내 문구 -->
                     <div class="case-notice">📌 실제 사례를 바탕으로 재구성한 장면입니다.</div>
                     <div class="tts-box">
                         <div>
@@ -705,6 +738,301 @@
             }
         }
 
+        /* ==========================================================================
+           [추후 시나리오 추가 위치 - JS 데이터]
+           시나리오 2(저금리 대환대출 유도) 및 추후 추가할 시나리오들을 관리하는 영역입니다.
+           새로운 시나리오를 추가할 때는 아래 EXTRA_SCENARIOS 객체 안에
+           'scenario3': { steps: { ... }, endings: { ... } } 형태로 추가해 주세요.
+        ========================================================================== */
+        const EXTRA_SCENARIOS = {
+            scenario2: {
+                steps: {
+                    N1: {
+                        title: "N1. 맞춤형 대출 문자",
+                        hasVoice: false, // N1은 음성 없음
+                        // [미디어 추가 위치 - IMG_01] 추후 실제 문자 이미지 파일명(예: "s2_img_01.png")으로 "temp"를 교체하세요.
+                        imgUrl: "temp",
+                        imgLabel: "IMG_01 (맞춤형 대출 안내 문자 도착 - 체험자의 실제 대출처와 금액이 적혀 있음)",
+                        noticeText: "📱 맞춤형 대출 안내 문자가 도착했습니다. 문자에는 체험자의 실제 대출처(한결캐피탈)와 대출 금액(1,200만 원)이 적혀 있습니다.",
+                        options: [
+                            { text: "문자에 적힌 번호로 전화해 상담받는다", nextStep: "N2" },
+                            { text: "문자를 지우고, 대출이 필요하면 거래 은행 앱에서 직접 알아본다", ending: "A" }
+                        ]
+                    },
+                    N2: {
+                        title: "N2. 상담 전화 (사기범 A)",
+                        hasVoice: true,
+                        speaker: "사기범 A (누리저축은행 대출상담팀 이수진 팀장 사칭)",
+                        scriptText: "네, 누리저축은행 대출상담팀 이수진 팀장입니다. 고객님, 최근 개인정보 유출 사고 때문에 불안하셨죠. 그래서 피해 고객분들께 정부지원 대환대출을 우선 안내해 드리고 있어요. 지금 한결캐피탈에서 1,200만 원을 연 15퍼센트로 쓰고 계시죠? 이걸 연 3.9퍼센트로 바꿔 드릴 수 있습니다. 심사하려면 신분증 사진이랑 한결캐피탈 대출 내역만 메신저로 보내 주세요. 이 금리는 오늘 접수하신 분까지만 적용됩니다.",
+                        // [미디어 추가 위치 - N2.mp3] 추후 실제 음성 파일명("N2.mp3")으로 "temp"를 교체하세요.
+                        audioUrl: "temp",
+                        options: [
+                            { text: "신분증 사진과 대출 내역을 메신저로 보낸다", nextStep: "N3" },
+                            { text: "신분증을 메신저로요? 끊고 거래 은행에 직접 확인한다", ending: "A" }
+                        ]
+                    },
+                    N3: {
+                        title: "N3. 승인 안내 (사기범 A)",
+                        hasVoice: true,
+                        speaker: "사기범 A (누리저축은행 대출상담팀 이수진 팀장 사칭)",
+                        scriptText: "고객님, 심사 승인 나셨습니다. 축하드려요. 그런데 절차가 하나 남았어요. 한결캐피탈 대출이 남아 있는 상태에서 새 대출이 실행되면 약정 위반이 될 수 있어서, 기존 대출을 먼저 정리하셔야 합니다. 곧 한결캐피탈에서 안내 전화가 갈 거예요. 그 안내대로만 하시면 내일 바로 대출금이 들어갑니다.",
+                        // [미디어 추가 위치 - N3.mp3] 추후 실제 음성 파일명("N3.mp3")으로 "temp"를 교체하세요.
+                        audioUrl: "temp",
+                        options: [
+                            { text: "알겠다고 하고 전화를 기다린다", nextStep: "N4" },
+                            { text: "끊고 한결캐피탈 앱이나 홈페이지에서 직접 찾은 번호로 확인한다", ending: "B" }
+                        ]
+                    },
+                    N4: {
+                        title: "N4. 기존 대출처 사칭 전화 (사기범 B)",
+                        hasVoice: true,
+                        incomingCall: "02-0000-0000 (저장되지 않은 번호)",
+                        speaker: "사기범 B (한결캐피탈 채권관리팀 직원 사칭)",
+                        scriptText: "한결캐피탈 채권관리팀입니다. 고객님, 저희 대출을 쓰시면서 다른 금융사에 대출 신청하셨죠? 이건 약정 위반이라 오늘 중으로 남은 1,200만 원을 전액 상환하셔야 합니다. 안 하시면 내일 바로 추심 절차가 시작됩니다. 상환 계좌는 지금 문자로 보내드린 계좌예요. 의심되시면 같이 보내드린 본사 확인 번호로 전화해 보셔도 됩니다.",
+                        // [미디어 추가 위치 - N4.mp3] 추후 실제 음성 파일명("N4.mp3")으로 "temp"를 교체하세요.
+                        audioUrl: "temp",
+                        // [미디어 추가 위치 - IMG_02] 추후 상환 안내 문자 이미지 파일명(예: "s2_img_02.png")으로 "temp"를 교체하세요.
+                        imgUrl: "temp",
+                        imgLabel: "IMG_02 (상환 안내 문자 도착 - 개인 명의 입금 계좌 및 본사 확인 번호 포함)",
+                        options: [
+                            { text: "안내받은 계좌로 1,200만 원을 보낸다", ending: "C" },
+                            { text: "문자로 받은 본사 확인 번호로 전화해 본다", ending: "D" },
+                            { text: "끊고 한결캐피탈 앱이나 홈페이지에서 직접 찾은 번호로 확인한다", ending: "B" }
+                        ]
+                    }
+                },
+                endings: {
+                    A: {
+                        cssClass: "ending-A",
+                        title: "결말 A : 즉시 차단",
+                        summary: "미끼를 물지 않았습니다",
+                        expText: "내 대출 정보를 아는 문자라도 진짜라는 증거가 아닙니다. 대출이 필요하면 문자에 적힌 번호가 아니라 거래 은행 앱이나 지점에서 직접 알아보세요."
+                    },
+                    B: {
+                        cssClass: "ending-B",
+                        title: "결말 B : 위기 탈출",
+                        summary: "마지막 순간에 빠져나왔습니다",
+                        expText: "내가 직접 찾은 번호로 확인한 판단이 피해를 막았습니다. 다만 신분증 사진을 보냈으므로 내 명의로 대출이나 계좌가 만들어질 수 있습니다. 금융거래 안심차단서비스에 가입하고, 금융감독원 파인의 개인정보노출자 사고예방시스템에 등록하세요."
+                    },
+                    C: {
+                        cssClass: "ending-C",
+                        title: "결말 C : 송금 피해",
+                        summary: "1,200만 원이 사라졌습니다",
+                        // [미디어 추가 위치 - VID_01] 결말 C 결과 화면 전 먼저 재생할 영상 파일명(예: "VID_01.mp4")으로 "temp"를 교체하세요.
+                        preVideoUrl: "temp",
+                        preVideoLabel: "VID_01 (1,200만 원 송금 후 상품권 세탁 과정 재현 영상)",
+                        expText: "보낸 계좌는 사기 조직이 확보한 개인 명의 계좌였습니다. 정상적인 대환대출은 새 금융회사가 기존 금융회사에 직접 갚습니다. 송금했다면 즉시 112나 금융회사 콜센터에 전화해 지급정지를 요청하세요."
+                    },
+                    D: {
+                        cssClass: "ending-D",
+                        title: "결말 D : 확인 실패",
+                        summary: "확인 전화도 사기 조직이 받았습니다",
+                        // [미디어 추가 위치 - END_D.mp3] 결말 D 결과 화면 전 먼저 재생할 음성 파일명("END_D.mp3")으로 "temp"를 교체하세요.
+                        preAudioUrl: "temp",
+                        preAudioSpeaker: "공범 C (한결캐피탈 본사 고객센터 사칭)",
+                        preAudioScript: "네, 한결캐피탈 본사 고객센터입니다. 채권관리팀 안내 받으셨죠? 네, 맞습니다. 오늘 안에 안내받으신 계좌로 상환하셔야 추심이 멈춥니다.",
+                        expText: "확인하려는 판단은 옳았습니다. 하지만 사기범이 알려 준 번호는 같은 조직으로 연결됩니다. 확인은 반드시 공식 앱, 홈페이지, 카드 뒷면처럼 내가 직접 찾은 번호로 하세요."
+                    }
+                },
+                commonTips: [
+                    "대출을 이유로 선입금, 기존 대출 상환, 개인 명의 계좌 송금을 요구하면 모두 사기입니다.",
+                    "확인은 상대가 알려 준 번호가 아니라 내가 직접 찾은 공식 번호로 합니다.",
+                    "내 정보를 정확히 안다고 믿지 마세요. 유출된 정보로 만든 맞춤형 사기일 수 있습니다."
+                ]
+            }
+        };
+
+        // 시나리오 2 및 추후 확장 시나리오 렌더링 함수
+        function loadExtraScenarioStep(scenarioId, stepId) {
+            stopAllSound();
+            updateAppStatusBar();
+
+            const scenario = EXTRA_SCENARIOS[scenarioId];
+            const step = scenario.steps[stepId];
+
+            const titleEl = document.getElementById('step-title');
+            const contentEl = document.getElementById('step-content');
+            const optionsEl = document.getElementById('options-area');
+            const resultBox = document.getElementById('result-box');
+
+            resultBox.style.display = 'none';
+            optionsEl.style.display = 'flex';
+            optionsEl.innerHTML = '';
+
+            titleEl.innerText = step.title;
+            let html = "";
+
+            // 1) 수신 전화 화면이 있는 경우 (예: N4)
+            if (step.incomingCall) {
+                html += `
+                    <div style="padding: 18px; background: #fff; border: 1px solid #ccc; border-radius: 6px; text-align: center; margin: 12px 0;">
+                        <p style="font-size: 0.85rem; color: #666;">📲 수신 전화 화면</p>
+                        <h3 style="color: #0275d8; margin: 6px 0; font-size: 1.25rem;">${step.incomingCall}</h3>
+                        <small style="color: #888;">(저장되지 않은 02 번호로 전화가 걸려 왔습니다)</small>
+                    </div>
+                `;
+            }
+
+            // 2) 상황 안내 텍스트가 있는 경우 (예: N1)
+            if (step.noticeText) {
+                html += `<div class="case-notice">${step.noticeText}</div>`;
+            }
+
+            // 3) 음성(TTS / MP3) 박스가 있는 경우 (N2, N3, N4)
+            if (step.hasVoice) {
+                const escapedScript = step.scriptText.replace(/'/g, "\\'");
+                html += `
+                    <div class="tts-box">
+                        <div>
+                            <span class="speaker-badge">${step.speaker}</span><br>
+                            "${step.scriptText}"
+                        </div>
+                        <button class="btn-tts" onclick="playAudioOrTTS('${step.audioUrl}', '${escapedScript}')">🔊 음성 듣기</button>
+                    </div>
+                `;
+            }
+
+            // 4) 이미지가 포함된 경우 (N1의 IMG_01, N4의 IMG_02)
+            if (step.imgUrl) {
+                if (step.imgUrl === "temp") {
+                    html += `
+                        <div class="temp-media-box">
+                            🖼️ <strong>[임시 이미지 : temp]</strong><br>
+                            <small>${step.imgLabel}</small>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="img-preview">
+                            <img src="${step.imgUrl}" alt="${step.imgLabel}">
+                        </div>
+                    `;
+                }
+            }
+
+            contentEl.innerHTML = html;
+
+            // 5) 선택지 버튼 생성
+            step.options.forEach(opt => {
+                addOption(optionsEl, opt.text, () => {
+                    if (opt.nextStep) {
+                        loadExtraScenarioStep(scenarioId, opt.nextStep);
+                    } else if (opt.ending) {
+                        showExtraScenarioEnding(scenarioId, opt.ending, false);
+                    }
+                });
+            });
+        }
+
+        // 시나리오 2 및 추후 확장 시나리오 결말 출력 함수
+        function showExtraScenarioEnding(scenarioId, endingType, afterPreMedia = false) {
+            stopAllSound();
+            document.getElementById('options-area').style.display = 'none';
+            const resultBox = document.getElementById('result-box');
+
+            const scenario = EXTRA_SCENARIOS[scenarioId];
+            const ending = scenario.endings[endingType];
+
+            // [결말 C] 결과 화면보다 VID_01 영상 먼저 재생
+            if (ending.preVideoUrl && !afterPreMedia) {
+                resultBox.style.display = 'block';
+                resultBox.className = 'result-box';
+
+                if (ending.preVideoUrl === "temp") {
+                    resultBox.innerHTML = `
+                        <h2>🎬 재현 영상 재생 단계 (임시: temp)</h2>
+                        <div class="temp-media-box">
+                            🎥 <strong>[임시 영상 : temp]</strong><br>
+                            <small>${ending.preVideoLabel}</small>
+                        </div>
+                        <button id="skipExtraMediaBtn" class="restart-btn">⏭ 영상 건너뛰기 (결과 확인)</button>
+                    `;
+                    document.getElementById('skipExtraMediaBtn').onclick = () => {
+                        showExtraScenarioEnding(scenarioId, endingType, true);
+                    };
+                } else {
+                    resultBox.innerHTML = `
+                        <h2>🎬 피해 상황 재현 영상 재생 중...</h2>
+                        <video id="extraEndingVid" playsinline controls style="width: 100%; max-width: 600px; display: block; margin: 15px auto;">
+                            <source src="${ending.preVideoUrl}" type="video/mp4">
+                            브라우저가 동영상을 지원하지 않습니다.
+                        </video>
+                        <button id="skipExtraMediaBtn" class="restart-btn">⏭ 영상 건너뛰기</button>
+                    `;
+                    const video = document.getElementById('extraEndingVid');
+                    let done = false;
+                    const finish = () => {
+                        if (done) return;
+                        done = true;
+                        showExtraScenarioEnding(scenarioId, endingType, true);
+                    };
+                    video.onended = finish;
+                    document.getElementById('skipExtraMediaBtn').onclick = finish;
+                    video.play().catch(e => console.log("자동재생 제한:", e));
+                }
+                return;
+            }
+
+            // [결말 D] 결과 화면보다 END_D.mp3 음성 먼저 재생
+            if (ending.preAudioUrl && !afterPreMedia) {
+                resultBox.style.display = 'block';
+                resultBox.className = 'result-box';
+
+                const escapedScript = ending.preAudioScript.replace(/'/g, "\\'");
+                resultBox.innerHTML = `
+                    <h2>📞 본사 확인 번호 통화 연결 중...</h2>
+                    <div class="tts-box">
+                        <div>
+                            <span class="speaker-badge">${ending.preAudioSpeaker}</span><br>
+                            "${ending.preAudioScript}"
+                        </div>
+                        <button class="btn-tts" onclick="playAudioOrTTS('${ending.preAudioUrl}', '${escapedScript}')">🔊 다시 듣기</button>
+                    </div>
+                    <button id="skipExtraAudioBtn" class="restart-btn">⏭ 통화 종료 및 결과 확인</button>
+                `;
+
+                let done = false;
+                const finish = () => {
+                    if (done) return;
+                    done = true;
+                    showExtraScenarioEnding(scenarioId, endingType, true);
+                };
+                document.getElementById('skipExtraAudioBtn').onclick = finish;
+                playAudioOrTTS(ending.preAudioUrl, ending.preAudioScript, finish);
+                return;
+            }
+
+            // 최종 결과 화면 렌더링
+            resultBox.style.display = 'block';
+            resultBox.className = `result-box ${ending.cssClass}`;
+
+            const tipsHtml = scenario.commonTips.map(tip => `<li>${tip}</li>`).join('');
+
+            resultBox.innerHTML = `
+                <h2>${ending.title}</h2>
+                <p style="font-size: 1.1rem; font-weight: bold; margin-top: 5px;">"${ending.summary}"</p>
+                
+                <div class="explanation-box">
+                    <strong>📖 시나리오 해설 및 분석</strong>
+                    <p style="margin-top: 5px;">${ending.expText}</p>
+                </div>
+
+                <div style="margin-top: 15px; font-size: 0.9rem;">
+                    <strong>💡 모든 결말 공통 대처 요령:</strong>
+                    <ol style="margin-left: 20px; margin-top: 5px;">
+                        ${tipsHtml}
+                    </ol>
+                    <div class="official-links">
+                        <a class="official-link-btn" href="https://www.police.go.kr" target="_blank" rel="noopener noreferrer">🚓 경찰청 공식 홈페이지 바로가기</a>
+                        <a class="official-link-btn" href="https://www.counterscam112.go.kr" target="_blank" rel="noopener noreferrer">📞 전기통신금융사기 통합신고대응센터 (112)</a>
+                        <a class="official-link-btn" href="https://www.fss.or.kr" target="_blank" rel="noopener noreferrer">🏦 금융감독원 공식 홈페이지 바로가기</a>
+                    </div>
+                </div>
+
+                <button class="restart-btn" onclick="startScenario('${scenarioId}')">🔄 시나리오 다시 하기</button>
+            `;
+        }
+
         function addOption(parent, text, onClick) {
             const btn = document.createElement('button');
             btn.className = 'opt-btn';
@@ -762,7 +1090,7 @@
             let title = "";
             let summary = "";
             let expText = "";
-            let sourceText = ""; // [요구사항 1] 결말별 근거/출처 텍스트 변수
+            let sourceText = "";
             let cssClass = "";
             let extraNotice = "";
 
@@ -809,7 +1137,6 @@
                 <div class="explanation-box">
                     <strong>📖 시나리오 해설 및 분석</strong>
                     <p style="margin-top: 5px;">${expText} ${extraNotice}</p>
-                    <!-- [요구사항 1] 근거 및 출처 줄 -->
                     <div class="source-line">
                         <strong>📚 근거 및 출처:</strong> <span id="source-content">${sourceText}</span>
                     </div>
@@ -821,7 +1148,6 @@
                         <li>출처가 불분명한 문자 메시지의 URL 링크는 절대 누르지 않습니다.</li>
                         <li>의심스러운 전화를 받으면 즉시 끊고, 반드시 <strong>다른 사람의 휴대폰</strong>을 이용해 해당 기관의 공식 번호로 확인하세요.</li>
                     </ul>
-                    <!-- [요구사항 3] 경찰청 및 금융감독원 공식 안내 페이지 링크 -->
                     <div class="official-links">
                         <a class="official-link-btn" href="https://www.police.go.kr" target="_blank" rel="noopener noreferrer">🚓 경찰청 공식 홈페이지 바로가기</a>
                         <a class="official-link-btn" href="https://www.counterscam112.go.kr" target="_blank" rel="noopener noreferrer">📞 전기통신금융사기 통합신고대응센터 (112)</a>
@@ -829,7 +1155,7 @@
                     </div>
                 </div>
 
-                <button class="restart-btn" onclick="startScenario()">🔄 시나리오 다시 하기</button>
+                <button class="restart-btn" onclick="startScenario('scenario1')">🔄 시나리오 다시 하기</button>
             `;
         }
     </script>
