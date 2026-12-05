@@ -361,64 +361,15 @@
             background: white;
             color: #333;
             border: 1px solid #ddd;
-            padding: 15px;
-            border-radius: 6px;
-            margin-top: 15px;
-            font-size: 0.92rem;
-        }
-
-        /* 장면별 선택과 해설(경로 되짚기) 스타일 */
-        .journey-review-box {
-            background: #ffffff;
-            color: #333;
-            border: 1px solid #ddd;
-            padding: 15px;
-            border-radius: 6px;
-            margin-top: 15px;
-            font-size: 0.9rem;
-        }
-
-        .journey-item {
-            padding: 10px 12px;
-            margin-top: 10px;
-            background: #f8f9fa;
-            border-left: 3px solid var(--wiki-green);
-            border-radius: 0 4px 4px 0;
-        }
-
-        .journey-choice {
-            font-weight: 600;
-            color: #00695c;
-            margin-top: 3px;
-        }
-
-        .journey-commentary {
-            margin-top: 4px;
-            color: #495057;
-            font-size: 0.87rem;
-        }
-
-        .trap-summary-box {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            color: #343a40;
-            padding: 12px 15px;
+            padding: 14px 16px;
             border-radius: 6px;
             margin-top: 14px;
-            font-size: 0.88rem;
-        }
-
-        .source-line {
-            margin-top: 12px;
-            padding-top: 10px;
-            border-top: 1px dashed #ccc;
-            font-size: 0.85rem;
-            color: #555;
+            font-size: 0.9rem;
             line-height: 1.7;
         }
 
         .official-links {
-            margin-top: 12px;
+            margin-top: 14px;
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
@@ -541,34 +492,8 @@
         let currentStepId = 'N1';
         let isAppInstalled = false;
         let currentAudio = null;
-        let stepHistory = []; // 이전 단계 및 선택·해설 기록용 스택
+        let stepHistory = []; // 이전 단계 기록용 스택
         let n4FamilyWarning = false; // N4에서 가족 상의 선택 시 N5 안내 플래그
-
-        // 시나리오 1 장면별 기본 해설 (워드 기준본)
-        const S1_COMMENTARIES = {
-            N1: "집배원은 우편물에 적힌 주소로 배달하기 때문에 배송지를 미리 알고 있습니다. 수취인에게 주소를 묻는 것 자체가 첫 번째 신호입니다.",
-            N1B: "내용을 모른다고 하면서도 불이익을 암시해 불안을 키웁니다.",
-            N1C: "정상 경로로 확인하려 하면 그럴듯한 이유를 대며 다시 링크로 끌고 옵니다. 정상 기관은 문자 링크로 앱 설치를 안내하지 않습니다.",
-            N2: "권한을 전부 허용하라는 요구가 가장 위험한 순간입니다. 이 앱이 설치되면 이후 걸고 받는 전화를 사기범이 가로챌 수 있습니다. 설치 직후에는 아무 일도 일어나지 않아 위험을 알아채기 어렵습니다.",
-            N2B_no_app: "저장되지 않은 일반 번호로 발신되었습니다. 의심스러울 때 전화를 받지 않거나 공식 대표번호로 직접 확인한 판단이 안전했습니다.",
-            N2B_with_app: "수신 화면에 진짜 검찰청 대표번호가 떴던 것은 당신이 설치한 앱 때문입니다. 악성 앱은 사기범의 전화를 정상 기관 번호로 표시되게 만듭니다. 발신번호는 증거가 되지 못합니다.",
-            N2X: "당신이 직접 찾아 건 검찰청 대표번호도 사기범이 받았습니다. 그때부터 통화 상대는 처음부터 끝까지 사기 조직이었습니다.",
-            N3: "등기를 보낸 기관이 직접 연락한다는 설정이 앞선 집배원 통화와 맞물려 신뢰를 만듭니다. 수사기관은 다른 사람에게 알리지 말라고 요구하지 않습니다.",
-            N4: "검찰은 전화나 메신저로 서류를 보내지 않습니다. 겁을 준 뒤 협조하면 봐주겠다고 누그러지는 것은 판단력을 흐리게 만드는 회유 기법입니다.",
-            N5: "국가안전계좌라는 것은 존재하지 않습니다. 어떤 기관도 수사를 이유로 돈을 옮기라고 요구하지 않습니다. 다른 사람의 휴대폰으로 확인하는 것이 가장 안전한 이유는 내 휴대폰에 악성 앱이 깔려 있을 수 있기 때문입니다."
-        };
-
-        // 시리즈 공통 장치: 미끼위키의 세 가지 확인 함정 HTML
-        const SERIES_COMMON_TRAP_HTML = `
-            <div class="trap-summary-box">
-                <strong>🚨 미끼위키의 세 가지 확인 함정</strong>
-                <ul style="margin-left: 20px; margin-top: 5px;">
-                    <li><strong>시나리오 1:</strong> 악성 앱이 깔린 내 휴대폰으로 거는 확인 전화</li>
-                    <li><strong>시나리오 2:</strong> 사기범이 문자로 알려 준 가짜 고객센터 번호</li>
-                    <li><strong>시나리오 3:</strong> SNS에 이미 공개된 정보로 묻는 확인 질문</li>
-                </ul>
-            </div>
-        `;
 
         function showWikiScreen() {
             document.getElementById('intro-screen').style.display = 'none';
@@ -590,7 +515,6 @@
             if (currentScenarioId === 'scenario1') {
                 loadStep('N1');
             } else if (currentScenarioId === 'scenario3') {
-                // 시나리오 3은 시작 화면(지은이의 SNS)부터 시작
                 loadExtraScenarioStep(currentScenarioId, 'START', false);
             } else {
                 loadExtraScenarioStep(currentScenarioId, 'N1', false);
@@ -622,7 +546,6 @@
                 return;
             }
             let prev = stepHistory.pop();
-            // N2X처럼 선택지 없이 자동 이동된 장면은 건너뛰고 직전 선택 장면(N2B)으로 복귀
             while (prev && prev.isAutoStep && stepHistory.length > 0) {
                 prev = stepHistory.pop();
             }
@@ -636,7 +559,6 @@
         }
 
         function updateAppStatusBar() {
-            // 기획서 기준: N2에서 앱 설치 시 체험자에게는 아무 표시도 하지 않음
             document.getElementById('app-status-bar').style.display = 'none';
         }
 
@@ -678,14 +600,10 @@
             window.speechSynthesis.speak(utterance);
         }
 
-        // 시나리오 1 선택 기록 helper
-        function recordS1Choice(stepTitle, chosenOption, commentary, nextAppState = isAppInstalled, isAutoStep = false) {
+        function recordS1Choice(nextAppState = isAppInstalled, isAutoStep = false) {
             stepHistory.push({
                 scenarioId: 'scenario1',
                 stepId: currentStepId,
-                stepTitle: stepTitle,
-                chosenOption: chosenOption,
-                commentary: commentary,
                 isAppInstalled: isAppInstalled,
                 n4FamilyWarning: n4FamilyWarning,
                 isAutoStep: isAutoStep
@@ -694,7 +612,7 @@
         }
 
         /* ==========================================================================
-           [시나리오 1] 등기 미수령 안내 전화 (워드 기준본 반영)
+           [시나리오 1] 등기 미수령 안내 전화
         ========================================================================== */
         function loadStep(stepId) {
             currentStepId = stepId;
@@ -714,8 +632,7 @@
             optionsEl.innerHTML = '';
 
             if (stepId === 'N1') {
-                const stepTitle = "N1. 집배원의 전화";
-                titleEl.innerText = stepTitle;
+                titleEl.innerText = "N1. 집배원의 전화";
                 const scriptText = "안녕하세요, 한빛우체국 집배원입니다. 고객님 앞으로 서울중앙지방검찰청에서 발송한 등기우편이 와 있는데요, 주소지 확인이 안 돼서요. 오늘 중으로 확인이 안 되면 반송 처리됩니다. 지금 주소 확인 좀 도와주시겠어요?";
                 const audioUrl = "N1.mp3";
 
@@ -731,25 +648,24 @@
                 playAudioOrTTS(audioUrl, scriptText);
 
                 addOption(optionsEl, "네, 주소 불러드릴게요", () => {
-                    recordS1Choice(stepTitle, "네, 주소 불러드릴게요", S1_COMMENTARIES.N1);
+                    recordS1Choice();
                     loadStep('N2');
                 });
                 addOption(optionsEl, "무슨 등기인데요?", () => {
-                    recordS1Choice(stepTitle, "무슨 등기인데요?", S1_COMMENTARIES.N1);
+                    recordS1Choice();
                     loadStep('N1B');
                 });
                 addOption(optionsEl, "그냥 우체국에 직접 가서 받을게요", () => {
-                    recordS1Choice(stepTitle, "그냥 우체국에 직접 가서 받을게요", S1_COMMENTARIES.N1);
+                    recordS1Choice();
                     loadStep('N1C');
                 });
                 addOption(optionsEl, "끊고 우편고객센터에 직접 확인한다", () => {
-                    recordS1Choice(stepTitle, "끊고 우편고객센터에 직접 확인한다", S1_COMMENTARIES.N1);
+                    recordS1Choice();
                     showEnding('A', 'N1');
                 });
 
             } else if (stepId === 'N1B') {
-                const stepTitle = "N1B. 등기 내용을 묻는 경우";
-                titleEl.innerText = stepTitle;
+                titleEl.innerText = "N1B. 등기 내용을 묻는 경우";
                 const scriptText = "저희는 내용물까지는 알 수가 없고요, 발신처가 검찰청으로 돼 있어요. 이런 서류는 반송되면 불이익이 생기실 수도 있어서 꼭 받으시는 게 좋습니다.";
                 const audioUrl = "N1B.mp3";
 
@@ -765,21 +681,20 @@
                 playAudioOrTTS(audioUrl, scriptText);
 
                 addOption(optionsEl, "알겠어요, 주소 불러드릴게요", () => {
-                    recordS1Choice(stepTitle, "알겠어요, 주소 불러드릴게요", S1_COMMENTARIES.N1B);
+                    recordS1Choice();
                     loadStep('N2');
                 });
                 addOption(optionsEl, "우체국에 직접 가서 받을게요", () => {
-                    recordS1Choice(stepTitle, "우체국에 직접 가서 받을게요", S1_COMMENTARIES.N1B);
+                    recordS1Choice();
                     loadStep('N1C');
                 });
                 addOption(optionsEl, "끊고 우편고객센터에 직접 확인한다", () => {
-                    recordS1Choice(stepTitle, "끊고 우편고객센터에 직접 확인한다", S1_COMMENTARIES.N1B);
+                    recordS1Choice();
                     showEnding('A', 'N1B');
                 });
 
             } else if (stepId === 'N1C') {
-                const stepTitle = "N1C. 직접 방문하겠다는 경우";
-                titleEl.innerText = stepTitle;
+                titleEl.innerText = "N1C. 직접 방문하겠다는 경우";
                 const scriptText = "아, 직접 방문하시려면 등기번호가 있어야 하는데요, 등기번호는 주소 등록을 하셔야 발급이 돼요. 문자로 링크 하나 보내드리면 1분이면 끝납니다.";
                 const audioUrl = "N1C.mp3";
 
@@ -795,17 +710,16 @@
                 playAudioOrTTS(audioUrl, scriptText);
 
                 addOption(optionsEl, "그럼 링크 보내주세요", () => {
-                    recordS1Choice(stepTitle, "그럼 링크 보내주세요", S1_COMMENTARIES.N1C);
+                    recordS1Choice();
                     loadStep('N2');
                 });
                 addOption(optionsEl, "끊고 우편고객센터에 직접 확인한다", () => {
-                    recordS1Choice(stepTitle, "끊고 우편고객센터에 직접 확인한다", S1_COMMENTARIES.N1C);
+                    recordS1Choice();
                     showEnding('A', 'N1C');
                 });
 
             } else if (stepId === 'N2') {
-                const stepTitle = "N2. 배송조회 앱";
-                titleEl.innerText = stepTitle;
+                titleEl.innerText = "N2. 배송조회 앱";
                 const scriptText = "방금 문자로 링크 보내드렸어요. 누르시면 배송조회 앱이 설치되는데, 거기에 주소랑 성함만 입력해 주시면 됩니다. 설치할 때 권한 허용 창이 뜨면 전부 허용 눌러주세요. 그래야 배송 알림이 정상적으로 갑니다. 등록 완료되면 자동으로 재배송 접수됩니다. 보통 내일 중으로 받으실 거예요. 수고하세요.";
                 const audioUrl = "N2.mp3";
 
@@ -824,23 +738,21 @@
                 playAudioOrTTS(audioUrl, scriptText);
 
                 addOption(optionsEl, "링크를 눌러 앱을 설치하고 주소를 입력한다", () => {
-                    recordS1Choice(stepTitle, "링크를 눌러 앱을 설치하고 주소를 입력한다", S1_COMMENTARIES.N2, true);
+                    recordS1Choice(true);
                     loadStep('N2B');
                 });
                 addOption(optionsEl, "앱은 좀 그런데요, 그냥 말로 불러드릴게요", () => {
-                    recordS1Choice(stepTitle, "앱은 좀 그런데요, 그냥 말로 불러드릴게요", S1_COMMENTARIES.N2, false);
+                    recordS1Choice(false);
                     loadStep('N2B');
                 });
                 addOption(optionsEl, "끊고 우편고객센터에 직접 확인한다", () => {
-                    recordS1Choice(stepTitle, "끊고 우편고객센터에 직접 확인한다", S1_COMMENTARIES.N2, false);
+                    recordS1Choice(false);
                     showEnding('A', 'N2');
                 });
 
             } else if (stepId === 'N2B') {
-                const stepTitle = "N2B. 걸려 온 전화";
-                titleEl.innerText = stepTitle;
+                titleEl.innerText = "N2B. 걸려 온 전화";
                 const callerNum = isAppInstalled ? "02-530-3114 (서울중앙지방검찰청)" : "02-1234-5678 (저장되지 않은 번호)";
-                const n2bComment = isAppInstalled ? S1_COMMENTARIES.N2B_with_app : S1_COMMENTARIES.N2B_no_app;
 
                 contentEl.innerHTML = `
                     <div class="case-notice">📌 실제 사례를 바탕으로 재구성한 장면입니다.</div>
@@ -852,12 +764,12 @@
                 `;
 
                 addOption(optionsEl, "전화를 받는다", () => {
-                    recordS1Choice(stepTitle, "전화를 받는다", n2bComment);
+                    recordS1Choice();
                     loadStep('N3');
                 });
 
                 addOption(optionsEl, "받지 않고 검찰청 대표번호를 찾아 내 휴대폰으로 직접 건다", () => {
-                    recordS1Choice(stepTitle, "받지 않고 검찰청 대표번호를 찾아 내 휴대폰으로 직접 건다", n2bComment);
+                    recordS1Choice();
                     if (isAppInstalled) {
                         loadStep('N2X');
                     } else {
@@ -866,14 +778,12 @@
                 });
 
                 addOption(optionsEl, "받지 않는다", () => {
-                    recordS1Choice(stepTitle, "받지 않는다", n2bComment);
+                    recordS1Choice();
                     showEnding('A', 'N2B_ignore');
                 });
 
             } else if (stepId === 'N2X') {
-                // 기획서 반영: 체험자는 가로채진 것을 모름 + 선택지 없음, 음성이 끝나면 N3로 자동 이동
-                const stepTitle = "N2X. 서울중앙지방검찰청 대표번호 발신";
-                titleEl.innerText = stepTitle;
+                titleEl.innerText = "N2X. 서울중앙지방검찰청 대표번호 발신";
                 const scriptText = "네, 서울중앙지방검찰청입니다. 성함 확인해 보니 금융범죄수사팀 사건이 있으시네요. 담당 수사관 연결해 드리겠습니다.";
                 const audioUrl = "N2X.mp3";
 
@@ -892,13 +802,7 @@
                 const autoMoveToN3 = () => {
                     if (movedToN3 || currentStepId !== 'N2X') return;
                     movedToN3 = true;
-                    recordS1Choice(
-                        "N2X. 가로채진 대표번호",
-                        "(대표번호 통화 후 담당 수사관으로 자동 연결됨)",
-                        S1_COMMENTARIES.N2X,
-                        isAppInstalled,
-                        true
-                    );
+                    recordS1Choice(isAppInstalled, true);
                     loadStep('N3');
                 };
 
@@ -909,8 +813,7 @@
                 playAudioOrTTS(audioUrl, scriptText, autoMoveToN3);
 
             } else if (stepId === 'N3') {
-                const stepTitle = "N3. 검찰 수사관";
-                titleEl.innerText = stepTitle;
+                titleEl.innerText = "N3. 검찰 수사관";
                 const scriptText = "서울중앙지방검찰청 금융범죄수사팀 김민준 수사관입니다. 저희가 발송한 출석요구서 건으로 연락이 닿았네요. 우편 받으시기 전에 먼저 안내드려야 할 사항이 있습니다. 본인 명의로 개설된 통장이 대규모 사기 사건에 이용돼서 조사 중입니다. 지금부터 통화는 녹취되고, 수사 중인 사안이라 제3자에게 알리시면 수사 방해로 처벌받으실 수 있습니다.";
                 const audioUrl = "N3.mp3";
 
@@ -927,17 +830,16 @@
                 playAudioOrTTS(audioUrl, scriptText);
 
                 addOption(optionsEl, "제 통장이요? 저는 그런 적 없는데요", () => {
-                    recordS1Choice(stepTitle, "제 통장이요? 저는 그런 적 없는데요", S1_COMMENTARIES.N3);
+                    recordS1Choice();
                     loadStep('N4');
                 });
                 addOption(optionsEl, "끊고 내 휴대폰으로 112에 확인한다", () => {
-                    recordS1Choice(stepTitle, "끊고 내 휴대폰으로 112에 확인한다", S1_COMMENTARIES.N3);
+                    recordS1Choice();
                     showEnding(isAppInstalled ? 'D' : 'B', 'N3');
                 });
 
             } else if (stepId === 'N4') {
-                const stepTitle = "N4. 가짜 구속영장";
-                titleEl.innerText = stepTitle;
+                titleEl.innerText = "N4. 가짜 구속영장";
                 const scriptText = "지금 메신저로 보내드린 게 법원에서 발부된 구속영장 사본입니다. 원래는 바로 집행해야 하는데, 명의를 도용당한 피해자일 가능성도 있어서요. 협조만 잘해 주시면 약식조사로 마무리할 수 있습니다. 그러려면 보유하신 자산이 범죄수익과 무관한지 확인하는 절차가 필요합니다.";
                 const audioUrl = "N4.mp3";
 
@@ -957,22 +859,21 @@
 
                 addOption(optionsEl, "어떻게 확인하면 되나요?", () => {
                     n4FamilyWarning = false;
-                    recordS1Choice(stepTitle, "어떻게 확인하면 되나요?", S1_COMMENTARIES.N4);
+                    recordS1Choice();
                     loadStep('N5');
                 });
                 addOption(optionsEl, "가족이랑 먼저 상의해 볼게요", () => {
                     n4FamilyWarning = true;
-                    recordS1Choice(stepTitle, "가족이랑 먼저 상의해 볼게요", S1_COMMENTARIES.N4);
+                    recordS1Choice();
                     loadStep('N5');
                 });
                 addOption(optionsEl, "영장을 왜 메신저로 보내요? 끊고 내 휴대폰으로 112에 확인한다", () => {
-                    recordS1Choice(stepTitle, "영장을 왜 메신저로 보내요? 끊고 내 휴대폰으로 112에 확인한다", S1_COMMENTARIES.N4);
+                    recordS1Choice();
                     showEnding(isAppInstalled ? 'D' : 'B', 'N4');
                 });
 
             } else if (stepId === 'N5') {
-                const stepTitle = "N5. 국가안전계좌";
-                titleEl.innerText = stepTitle;
+                titleEl.innerText = "N5. 국가안전계좌";
                 const scriptText = "확인 절차는 간단합니다. 보유하신 예금을 금융감독원이 관리하는 국가안전계좌로 잠시 이체해 주시면, 범죄수익 여부를 확인한 뒤 24시간 안에 전액 돌려드립니다. 이 내용은 가족분들께도 알리시면 안 됩니다. 30분 안에 진행되지 않으면 영장이 그대로 집행됩니다.";
                 const audioUrl = "n5_voice.mp3";
 
@@ -993,15 +894,15 @@
                 playAudioOrTTS(audioUrl, scriptText);
 
                 addOption(optionsEl, "안내받은 계좌로 이체한다", () => {
-                    recordS1Choice(stepTitle, "안내받은 계좌로 이체한다", S1_COMMENTARIES.N5);
+                    recordS1Choice();
                     showEnding('C', 'N5');
                 });
                 addOption(optionsEl, "끊고 내 휴대폰으로 112에 확인한다", () => {
-                    recordS1Choice(stepTitle, "끊고 내 휴대폰으로 112에 확인한다", S1_COMMENTARIES.N5);
+                    recordS1Choice();
                     showEnding(isAppInstalled ? 'D' : 'B', 'N5_my_phone');
                 });
                 addOption(optionsEl, "끊고 가족의 휴대폰을 빌려 112에 확인한다", () => {
-                    recordS1Choice(stepTitle, "끊고 가족의 휴대폰을 빌려 112에 확인한다", S1_COMMENTARIES.N5);
+                    recordS1Choice();
                     showEnding('B', 'N5_family_phone');
                 });
             }
@@ -1009,8 +910,6 @@
 
         /* ==========================================================================
            [시나리오 2 & 시나리오 3 및 추후 시나리오 추가 영역]
-           새로운 시나리오를 추가할 때는 아래 EXTRA_SCENARIOS 객체 안에
-           'scenario4': { steps: { ... }, endings: { ... }, commonTips: [...] } 형태로 추가하세요.
         ========================================================================== */
         const EXTRA_SCENARIOS = {
             scenario2: {
@@ -1068,33 +967,25 @@
                 endings: {
                     A: {
                         cssClass: "ending-A",
-                        title: "결말 A : 즉시 차단",
-                        summary: "미끼를 물지 않았습니다",
-                        expText: "내 대출 정보를 아는 문자라도 진짜라는 증거가 아닙니다. 대출이 필요하면 문자에 적힌 번호가 아니라 거래 은행 앱이나 지점에서 직접 알아보세요."
+                        title: "결말 A : 즉시 차단"
                     },
                     B: {
                         cssClass: "ending-B",
-                        title: "결말 B : 위기 탈출",
-                        summary: "마지막 순간에 빠져나왔습니다",
-                        expText: "내가 직접 찾은 번호로 확인한 판단이 피해를 막았습니다. 다만 신분증 사진을 보냈으므로 내 명의로 대출이나 계좌가 만들어질 수 있습니다. 금융거래 안심차단서비스에 가입하고, 금융감독원 파인의 개인정보노출자 사고예방시스템에 등록하세요."
+                        title: "결말 B : 위기 탈출"
                     },
                     C: {
                         cssClass: "ending-C",
                         title: "결말 C : 송금 피해",
-                        summary: "1,200만 원이 사라졌습니다",
                         preVideoUrl: "VID_02_v3.mp4",
                         preVideoNotice: "[모의체험용] 생성형 AI를 활용해 제작함",
-                        preVideoLabel: "(1,200만 원 송금 후 상품권 세탁 과정 재현 영상)",
-                        expText: "보낸 계좌는 사기 조직이 확보한 개인 명의 계좌였습니다. 정상적인 대환대출은 새 금융회사가 기존 금융회사에 직접 갚습니다. 송금했다면 즉시 112나 금융회사 콜센터에 전화해 지급정지를 요청하세요."
+                        preVideoLabel: "(1,200만 원 송금 후 상품권 세탁 과정 재현 영상)"
                     },
                     D: {
                         cssClass: "ending-D",
                         title: "결말 D : 확인 실패",
-                        summary: "확인 전화도 사기 조직이 받았습니다",
                         preAudioUrl: "END_D.mp3",
                         preAudioSpeaker: "공범 C (한결캐피탈 본사 고객센터 사칭)",
-                        preAudioScript: "네, 한결캐피탈 본사 고객센터입니다. 채권관리팀 안내 받으셨죠? 네, 맞습니다. 오늘 안에 안내받으신 계좌로 상환하셔야 추심이 멈춥니다.",
-                        expText: "확인하려는 판단은 옳았습니다. 하지만 사기범이 알려 준 번호는 같은 조직으로 연결됩니다. 확인은 반드시 공식 앱, 홈페이지, 카드 뒷면처럼 내가 직접 찾은 번호로 하세요."
+                        preAudioScript: "네, 한결캐피탈 본사 고객센터입니다. 채권관리팀 안내 받으셨죠? 네, 맞습니다. 오늘 안에 안내받으신 계좌로 상환하셔야 추심이 멈춥니다."
                     }
                 },
                 commonTips: [
@@ -1175,31 +1066,23 @@
                     A: {
                         cssClass: "ending-A",
                         title: "결말 A : 즉시 차단",
-                        summary: "진짜 지은이는 회사에 있었습니다",
-                        expText: "원래 번호로 건 전화나 다른 가족을 통해 지은이가 회사에 있다는 걸 확인했습니다. 모르는 번호로 가족이라고 연락이 오면 답장하기 전에 원래 번호로 먼저 전화하세요.",
                         sourceText: "[세계일보, 자녀 사칭 문자 / 아주경제, 금감원·경찰청 공개 사례]"
                     },
                     B: {
                         cssClass: "ending-B",
                         title: "결말 B : 위기 탈출",
-                        summary: "마지막 순간에 빠져나왔습니다",
-                        expText: "목소리 대신 원래 번호를 믿은 판단이 피해를 막았습니다. 다만 신분증과 카드 사진을 보냈으므로 바로 카드사에 분실 신고를 하고, 금융감독원 파인의 개인정보노출자 사고예방시스템에 등록하세요.",
                         sourceText: "[비즈워치, 자녀로 둔갑한 메신저 피싱]"
                     },
                     C: {
                         cssClass: "ending-C",
                         title: "결말 C : 송금 피해",
-                        summary: "200만 원이 사라졌습니다",
-                        expText: "딸의 목소리는 AI가 복제한 가짜였습니다. 자녀 계좌가 아닌 남의 계좌로 보내 달라는 요구는 사기입니다. 송금했다면 즉시 112나 은행 콜센터에 지급정지를 요청하세요.",
                         sourceText: "[비즈워치, 자녀로 둔갑한 메신저 피싱 / 신한금융그룹, AI 보이스피싱 예방 방책]"
                     },
                     D: {
                         cssClass: "ending-D",
                         title: "결말 D : 확인 실패",
-                        summary: "확인 질문도 사기범이 맞혔습니다",
                         preVideoUrl: "VID_03.mp4",
                         preVideoLabel: "VID_01 (세로 비율 15~20초 - 지은이 SNS 게시물 속 목소리가 추출되어 사기범이 입력한 문장이 지은이 목소리로 합성되는 재현 영상 / 경고 문구: '공개된 목소리와 정보는 사기의 재료가 됩니다')",
-                        expText: "확인하려는 판단은 옳았습니다. 하지만 시작 화면에서 본 바로 그 SNS 게시물에 강아지 이름과 지은이 목소리가 모두 있었습니다. 확인은 원래 번호로 직접 걸거나, SNS에 없는 가족 암호로 하세요.",
                         sourceText: "[경찰청 정책뉴스, 딥페이크 자녀 납치 영상 주의 / 신한금융그룹, AI 보이스피싱 예방 방책 / 법무법인 법승, AI 보이스피싱]"
                     }
                 },
@@ -1242,7 +1125,6 @@
             titleEl.innerText = step.title;
             let html = "";
 
-            // 1) 수신 전화 화면이 있는 경우
             if (step.incomingCall) {
                 const subText = step.incomingCallSub || "(저장되지 않은 번호로 전화가 걸려 왔습니다)";
                 html += `
@@ -1254,12 +1136,10 @@
                 `;
             }
 
-            // 2) 상황 안내 텍스트가 있는 경우
             if (step.noticeText) {
                 html += `<div class="case-notice">${step.noticeText}</div>`;
             }
 
-            // 3) 이미지가 포함된 경우 (SNS 시작 화면 / 문자 / 메신저 화면 등)
             if (step.imgUrl) {
                 if (step.imgUrl === "temp") {
                     html += `
@@ -1277,7 +1157,6 @@
                 }
             }
 
-            // 4) 음성(TTS / MP3) 박스가 있는 경우
             if (step.hasVoice) {
                 const ttsTargetText = step.ttsScript || step.scriptText;
                 const escapedScript = ttsTargetText.replace(/'/g, "\\'");
@@ -1294,13 +1173,11 @@
 
             contentEl.innerHTML = html;
 
-            // 음성이 있는 단계면 화면 전환 즉시 자동재생
             if (step.hasVoice) {
                 const ttsTargetText = step.ttsScript || step.scriptText;
                 playAudioOrTTS(step.audioUrl, ttsTargetText);
             }
 
-            // 5) 선택지 버튼 생성
             step.options.forEach(opt => {
                 addOption(optionsEl, opt.text, () => {
                     if (opt.nextStep) {
@@ -1312,7 +1189,7 @@
             });
         }
 
-        // 시나리오 2, 시나리오 3 및 추후 확장 시나리오 결말 출력 함수
+        // 시나리오 2, 시나리오 3 결말 출력 함수 (결말 제목, 근거 및 출처, 영상 및 음성 출처, 공통 대처 요령, 홈페이지 바로가기만 표시)
         function showExtraScenarioEnding(scenarioId, endingType, afterPreMedia = false) {
             stopAllSound();
             document.getElementById('options-area').style.display = 'none';
@@ -1403,25 +1280,20 @@
 
             const tipsHtml = scenario.commonTips.map(tip => `<li>${tip}</li>`).join('');
             const caseSourceHtml = ending.sourceText
-                ? `<strong>📚 근거 및 출처:</strong> ${ending.sourceText}<br>`
+                ? `<div style="margin-bottom: 6px;"><strong>📚 근거 및 출처:</strong> ${ending.sourceText}</div>`
                 : '';
 
             resultBox.innerHTML = `
                 <h2>${ending.title}</h2>
-                <p style="font-size: 1.1rem; font-weight: bold; margin-top: 5px;">"${ending.summary}"</p>
                 
                 <div class="explanation-box">
-                    <strong>📖 시나리오 해설 및 분석</strong>
-                    <p style="margin-top: 5px;">${ending.expText}</p>
-                    <div class="source-line">
-                        ${caseSourceHtml}
-                        <strong>🎙️ 음성 출처:</strong> elevenlabs.io
-                    </div>
+                    ${caseSourceHtml}
+                    <div><strong>🎬 영상 및 음성 출처:</strong> elevenlabs.io</div>
                 </div>
 
-                <div style="margin-top: 15px; font-size: 0.9rem;">
-                    <strong>💡 모든 결말 공통 대처 요령:</strong>
-                    <ol style="margin-left: 20px; margin-top: 5px;">
+                <div style="margin-top: 16px; font-size: 0.92rem;">
+                    <strong>💡 공통 대처 요령:</strong>
+                    <ol style="margin-left: 20px; margin-top: 6px;">
                         ${tipsHtml}
                     </ol>
                     <div class="official-links">
@@ -1430,8 +1302,6 @@
                         <a class="official-link-btn" href="https://www.fss.or.kr" target="_blank" rel="noopener noreferrer">🏦 금융감독원 공식 홈페이지 바로가기</a>
                     </div>
                 </div>
-
-                ${SERIES_COMMON_TRAP_HTML}
 
                 <button class="restart-btn" onclick="startScenario('${scenarioId}')">🔄 시나리오 다시 하기</button>
             `;
@@ -1445,6 +1315,7 @@
             parent.appendChild(btn);
         }
 
+        // 시나리오 1 결말 출력 함수 (결말 제목, 근거 및 출처, 영상 및 음성 출처, 공통 대처 요령, 홈페이지 바로가기만 표시)
         function showEnding(type, triggerNode, afterVideo = false) {
             stopAllSound();
             document.getElementById('options-area').style.display = 'none';
@@ -1493,86 +1364,39 @@
 
             resultBox.style.display = 'block';
             let title = "";
-            let summary = "";
-            let expText = "";
             let sourceText = "";
             let cssClass = "";
-            let extraNotice = "";
 
             if (type === 'A') {
                 cssClass = "ending-A";
                 title = "결말 A : 즉시 차단";
-                summary = "미끼를 물지 않았습니다";
-                if (triggerNode === 'N2B_direct_success') {
-                    expText = "검찰청 대표번호로 직접 전화해 그런 사건이 없다는 안내를 받았습니다. 집배원은 배송지를 묻지 않고, 우체국은 문자 링크로 앱 설치를 안내하지 않습니다. 의심스러울 때 끊고 공식 번호로 확인한 것이 정답이었습니다.";
-                } else {
-                    expText = "집배원은 배송지를 묻지 않고, 우체국은 문자 링크로 앱 설치를 안내하지 않습니다. 의심스러울 때 끊고 공식 번호로 확인한 것이 정답이었습니다.";
-                }
                 sourceText = "[SBS Biz, 집배원 사칭 보이스피싱 주의 : https://biz.sbs.co.kr/amp/article/20000205467]";
-                if (isAppInstalled) {
-                    extraNotice = "<br><br>⚠️ <strong>주의 (악성 앱 설치 상태):</strong> 설치한 배송조회 앱은 악성 앱일 가능성이 큽니다. 지금 바로 삭제하고 휴대폰 보안 점검을 받으세요.";
-                }
             } else if (type === 'B') {
                 cssClass = "ending-B";
                 title = "결말 B : 위기 탈출";
-                summary = "마지막 순간에 빠져나왔습니다";
-                expText = "끊고 확인한 판단이 피해를 막았습니다. 수사기관은 전화로 서류를 보내거나 돈을 옮기라고 요구하지 않습니다.";
                 sourceText = "[노컷뉴스, 검찰 사칭 가짜 구속영장 위조 : https://www.nocutnews.co.kr/news/5440512]";
-                if (isAppInstalled) {
-                    extraNotice = "<br><br>⚠️ <strong>주의 (악성 앱 설치 상태):</strong> 타인의 휴대폰을 빌려 가로채기를 피하고 안전하게 탈출하셨습니다! 다만 N2에서 설치한 배송조회 앱은 악성 앱일 가능성이 큽니다. 지금 바로 삭제하고 휴대폰 보안 점검을 받으세요.";
-                }
             } else if (type === 'C') {
                 cssClass = "ending-C";
                 title = "결말 C : 송금 피해";
-                summary = "전 재산이 사라졌습니다";
-                expText = "국가안전계좌는 존재하지 않습니다. 검찰, 경찰, 금융감독원 누구도 돈을 옮기라고 요구하지 않습니다. 실제로 송금했다면 즉시 112나 송금한 금융회사에 지급정지를 요청해야 합니다.";
                 sourceText = "[법률신문, 수사기관 사칭 보이스피싱 일당 기소 : https://www.lawtimes.co.kr/news/194457]";
             } else if (type === 'D') {
                 cssClass = "ending-D";
                 title = "결말 D : 가로채기 피해";
-                summary = "당신의 확인 전화는 사기범이 받았습니다";
-                expText = `
-                    당신은 올바른 확인 절차를 밟았습니다. 하지만 N2에서 설치한 앱이 그 전화를 사기범에게 돌렸습니다.<br><br>
-                    <strong>앱을 설치한 휴대폰으로는 112도 금융감독원도 믿을 수 없습니다. 반드시 다른 사람의 휴대폰으로 확인하세요.</strong>
-                `;
                 sourceText = "[법률신문, 수사기관 사칭 보이스피싱 일당 기소 : https://www.lawtimes.co.kr/news/194457]";
             }
-
-            // 체험자가 지나온 장면별 선택과 해설(경로 되짚기) HTML 생성
-            const journeyItemsHtml = stepHistory.map((item, idx) => `
-                <div class="journey-item">
-                    <div><strong>${idx + 1}. ${item.stepTitle}</strong></div>
-                    <div class="journey-choice">👉 나의 선택: ${item.chosenOption}</div>
-                    <div class="journey-commentary">💡 해설: ${item.commentary}</div>
-                </div>
-            `).join('');
-
-            const journeySectionHtml = stepHistory.length > 0 ? `
-                <div class="journey-review-box">
-                    <strong>🧭 체험자가 지나온 장면별 선택과 해설</strong>
-                    ${journeyItemsHtml}
-                </div>
-            ` : '';
 
             resultBox.className = `result-box ${cssClass}`;
             resultBox.innerHTML = `
                 <h2>${title}</h2>
-                <p style="font-size: 1.1rem; font-weight: bold; margin-top: 5px;">"${summary}"</p>
                 
                 <div class="explanation-box">
-                    <strong>📖 시나리오 해설 및 분석</strong>
-                    <p style="margin-top: 5px;">${expText} ${extraNotice}</p>
-                    <div class="source-line">
-                        <strong>📚 근거 및 출처:</strong> <span id="source-content">${sourceText}</span><br>
-                        <strong>🎙️ 음성 출처:</strong> elevenlabs.io
-                    </div>
+                    <div style="margin-bottom: 6px;"><strong>📚 근거 및 출처:</strong> <span id="source-content">${sourceText}</span></div>
+                    <div><strong>🎬 영상 및 음성 출처:</strong> elevenlabs.io</div>
                 </div>
 
-                ${journeySectionHtml}
-
-                <div style="margin-top: 15px; font-size: 0.9rem;">
+                <div style="margin-top: 16px; font-size: 0.92rem;">
                     <strong>💡 공통 대처 요령:</strong>
-                    <ul style="margin-left: 20px; margin-top: 5px;">
+                    <ul style="margin-left: 20px; margin-top: 6px;">
                         <li>링크, 앱 설치, 송금 중 하나라도 요구하면 끊는다.</li>
                         <li>받은 번호가 아니라 공식 대표번호로, 가능하면 다른 사람의 휴대폰으로 확인한다.</li>
                         <li>수사기관은 전화로 서류를 보내거나 돈을 옮기라고 요구하지 않는다.</li>
@@ -1583,8 +1407,6 @@
                         <a class="official-link-btn" href="https://www.fss.or.kr" target="_blank" rel="noopener noreferrer">🏦 금융감독원 공식 홈페이지 바로가기</a>
                     </div>
                 </div>
-
-                ${SERIES_COMMON_TRAP_HTML}
 
                 <button class="restart-btn" onclick="startScenario('scenario1')">🔄 시나리오 다시 하기</button>
             `;
