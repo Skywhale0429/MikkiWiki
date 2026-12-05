@@ -345,10 +345,11 @@
             text-align: center;
         }
 
+        /* 단독 페이지로 전환되는 결말(및 결말 직전 미디어) 박스 */
         .result-box {
             display: none;
-            margin-top: 20px;
-            padding: 20px;
+            margin-top: 0;
+            padding: 22px;
             border-radius: 8px;
         }
 
@@ -470,17 +471,21 @@
                         ⚠️ [체험 정보] 현재 스마트폰에 악성 배송조회 앱이 설치된 상태입니다. (전화 가로채기 활성화)
                     </div>
 
-                    <h2 id="step-title">N1. 집배원의 전화</h2>
-                    
-                    <div id="step-content"></div>
+                    <!-- 진행 단계(대사/이미지/선택지) 전용 페이지 영역 -->
+                    <div id="step-view-area">
+                        <h2 id="step-title">N1. 집배원의 전화</h2>
+                        
+                        <div id="step-content"></div>
 
-                    <div id="options-area" class="options-container"></div>
+                        <div id="options-area" class="options-container"></div>
 
-                    <!-- 결말이 나오는 선택지가 아닌 경우 표시되는 뒤로 가기 버튼 영역 -->
-                    <div id="step-nav-area" class="step-nav-area">
-                        <button class="btn-prev-step" onclick="goBackStep()">⬅️ 뒤로 가기</button>
+                        <!-- 결말이 나오는 선택지가 아닌 경우 표시되는 뒤로 가기 버튼 영역 -->
+                        <div id="step-nav-area" class="step-nav-area">
+                            <button class="btn-prev-step" onclick="goBackStep()">⬅️ 뒤로 가기</button>
+                        </div>
                     </div>
 
+                    <!-- 결말(및 결말 전 영상/통화) 전용 새 페이지 영역 -->
                     <div id="result-box" class="result-box"></div>
                 </div>
             </div>
@@ -533,7 +538,9 @@
             stepHistory = [];
             stopAllSound();
             document.getElementById('app-status-bar').style.display = 'none';
+            document.getElementById('step-view-area').style.display = 'block';
             document.getElementById('result-box').style.display = 'none';
+            document.getElementById('result-box').innerHTML = '';
             document.getElementById('options-area').style.display = 'flex';
             document.getElementById('step-nav-area').style.display = 'flex';
         }
@@ -620,12 +627,14 @@
             stopAllSound();
             updateAppStatusBar();
 
+            const stepViewArea = document.getElementById('step-view-area');
             const titleEl = document.getElementById('step-title');
             const contentEl = document.getElementById('step-content');
             const optionsEl = document.getElementById('options-area');
             const navArea = document.getElementById('step-nav-area');
             const resultBox = document.getElementById('result-box');
 
+            stepViewArea.style.display = 'block';
             resultBox.style.display = 'none';
             optionsEl.style.display = 'flex';
             navArea.style.display = 'flex';
@@ -1111,12 +1120,14 @@
             const scenario = EXTRA_SCENARIOS[scenarioId];
             const step = scenario.steps[stepId];
 
+            const stepViewArea = document.getElementById('step-view-area');
             const titleEl = document.getElementById('step-title');
             const contentEl = document.getElementById('step-content');
             const optionsEl = document.getElementById('options-area');
             const navArea = document.getElementById('step-nav-area');
             const resultBox = document.getElementById('result-box');
 
+            stepViewArea.style.display = 'block';
             resultBox.style.display = 'none';
             optionsEl.style.display = 'flex';
             navArea.style.display = 'flex';
@@ -1189,12 +1200,12 @@
             });
         }
 
-        // 시나리오 2, 시나리오 3 결말 출력 함수 (결말 제목, 근거 및 출처, 영상 및 음성 출처, 공통 대처 요령, 홈페이지 바로가기만 표시)
+        // 시나리오 2, 시나리오 3 결말 출력 함수 (단독 새 페이지로 표시)
         function showExtraScenarioEnding(scenarioId, endingType, afterPreMedia = false) {
             stopAllSound();
-            document.getElementById('options-area').style.display = 'none';
-            document.getElementById('step-nav-area').style.display = 'none';
+            document.getElementById('step-view-area').style.display = 'none';
             const resultBox = document.getElementById('result-box');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
 
             const scenario = EXTRA_SCENARIOS[scenarioId];
             const ending = scenario.endings[endingType];
@@ -1216,7 +1227,7 @@
                             🎥 <strong>[임시 영상 : temp]</strong><br>
                             <small>${ending.preVideoLabel}</small>
                         </div>
-                        <button id="skipExtraMediaBtn" class="restart-btn">⏭ 영상 건너뛰기 (결과 확인)</button>
+                        <button id="skipExtraMediaBtn" class="restart-btn">⏭ 영상 건너뛰기 (결말 보기)</button>
                     `;
                     document.getElementById('skipExtraMediaBtn').onclick = () => {
                         showExtraScenarioEnding(scenarioId, endingType, true);
@@ -1260,7 +1271,7 @@
                         </div>
                         <button class="btn-tts" onclick="playAudioOrTTS('${ending.preAudioUrl}', '${escapedScript}')">🔊 음성 다시 듣기</button>
                     </div>
-                    <button id="skipExtraAudioBtn" class="restart-btn">⏭ 통화 종료 및 결과 확인</button>
+                    <button id="skipExtraAudioBtn" class="restart-btn">⏭ 통화 종료 및 결말 보기</button>
                 `;
 
                 let done = false;
@@ -1274,7 +1285,7 @@
                 return;
             }
 
-            // 최종 결과 화면 렌더링
+            // 최종 결말 페이지 렌더링
             resultBox.style.display = 'block';
             resultBox.className = `result-box ${ending.cssClass}`;
 
@@ -1315,12 +1326,12 @@
             parent.appendChild(btn);
         }
 
-        // 시나리오 1 결말 출력 함수 (결말 제목, 근거 및 출처, 영상 및 음성 출처, 공통 대처 요령, 홈페이지 바로가기만 표시)
+        // 시나리오 1 결말 출력 함수 (단독 새 페이지로 표시)
         function showEnding(type, triggerNode, afterVideo = false) {
             stopAllSound();
-            document.getElementById('options-area').style.display = 'none';
-            document.getElementById('step-nav-area').style.display = 'none';
+            document.getElementById('step-view-area').style.display = 'none';
             const resultBox = document.getElementById('result-box');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
 
             // 결말 D: 가로채기 영상 VID_01.mp4 먼저 재생
             if (type === 'D' && !afterVideo) {
